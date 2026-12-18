@@ -17,7 +17,8 @@ export default async (req) => {
   const key = process.env.OPENAI_API_KEY || "";
   let out;
   try {
-    const r = await fetch(base + "/chat/completions", {
+    const url = base.endsWith("/v1") ? base + "/chat/completions" : base + "/v1/chat/completions";
+    const r = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
       body: JSON.stringify({ model, messages })
@@ -25,7 +26,7 @@ export default async (req) => {
     const text = await r.text();
     let reply = "", usage = null;
     try { const j = JSON.parse(text); reply = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || ""; usage = j.usage || null; } catch (e) {}
-    out = { ok: r.ok, status: r.status, model, usage, reply, raw: reply ? undefined : text.slice(0, 1500), env };
+    out = { ok: r.ok, status: r.status, model, usage, reply, raw: reply ? undefined : text.slice(0, 1500), url, env };
   } catch (e) {
     out = { ok: false, status: 0, model, error: String((e && e.message) || e), env };
   }
